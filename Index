@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBatik Nusantara - Game Kuis & Edukasi Membatik</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        batik: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            500: '#d97706',
+                            600: '#b45309',
+                            800: '#78350f',
+                            900: '#451a03',
+                        },
+                        sogan: {
+                            gold: '#C59B27',
+                            brown: '#5c3d2e',
+                            dark: '#2d1e18',
+                            indigo: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .batik-bg {
+            background-color: #2d1e18;
+            background-image: radial-gradient(#C59B27 0.75px, transparent 0.75px), radial-gradient(#C59B27 0.75px, #2d1e18 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            opacity: 0.97;
+        }
+
+        .batik-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border: 2px solid #C59B27;
+        }
+
+        .btn-batik {
+            background: linear-gradient(135deg, #b45309 0%, #78350f 100%);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-batik:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -4px rgba(180, 83, 9, 0.5);
+        }
+
+        .canting-cursor {
+            cursor: crosshair;
+        }
+
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .animate-pulse-subtle {
+            animation: pulse-subtle 3s infinite ease-in-out;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d1e18;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C59B27;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="batik-bg min-h-screen text-slate-800 font-sans flex flex-col justify-between antialiased selection:bg-amber-500 selection:text-white">
+
+    <!-- HEADER NAVBAR -->
+    <header class="bg-sogan-dark/90 border-b border-sogan-gold/40 sticky top-0 z-50 backdrop-blur-md shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('home-screen')">
+                <div class="w-10 h-10 rounded-full bg-amber-600 border-2 border-sogan-gold flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-stamp text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg md:text-xl text-amber-200 tracking-wide">EduBatik <span class="text-xs font-sans px-2 py-0.5 rounded bg-amber-900/80 text-amber-300 border border-amber-600/50">SMP - Umum</span></h1>
+                    <p class="text-xs text-amber-400/80 hidden sm:block">Mengenal Seni & Warisan Batik Nusantara</p>
+                </div>
+            </div>
+
+            <!-- Navigation Controls -->
+            <nav class="flex items-center space-x-2 sm:space-x-4">
+                <button onclick="showScreen('home-screen')" class="text-amber-200 hover:text-amber-400 px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-xs"></i> <span class="hidden sm:inline">Beranda</span>
+                </button>
+                <button onclick="showScreen('encyclopedia-screen')" class="text-amber-200 hover:text-amber-400 px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open text-xs"></i> <span class="hidden sm:inline">Ensiklopedia</span>
+                </button>
+                <button onclick="showScreen('studio-screen')" class="text-amber-200 hover:text-amber-400 px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-palette text-xs"></i> <span class="hidden sm:inline">Studio Mini</span>
+                </button>
+                <button id="sound-toggle-btn" onclick="toggleAudio()" class="w-9 h-9 rounded-full bg-amber-950/80 border border-amber-700 text-amber-300 hover:bg-amber-900 flex items-center justify-center transition">
+                    <i class="fa-solid fa-volume-high text-sm" id="sound-icon"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+        <!-- ================= HOME SCREEN ================= -->
+        <section id="home-screen" class="space-y-6">
+            <!-- Hero Card -->
+            <div class="batik-card rounded-2xl p-6 md:p-8 text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-12 -left-12 w-32 h-32 rounded-full bg-amber-500/10 pointer-events-none"></div>
+                <div class="absolute -bottom-12 -right-12 w-32 h-32 rounded-full bg-amber-700/10 pointer-events-none"></div>
+
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-4 border border-amber-300">
+                    <i class="fa-solid fa-award"></i> Warisan Budaya Dunia UNESCO
+                </div>
+
+                <h2 class="text-2xl md:text-4xl font-serif font-extrabold text-sogan-dark mb-3">
+                    Mari Mengenal Seni & Proses Membatik Indonesia!
+                </h2>
+                <p class="text-slate-600 max-w-xl mx-auto text-sm md:text-base leading-relaxed mb-6">
+                    Uji pengetahuanmu tentang alat membatik (canting, malam), teknik tradisional, sejarah Hari Batik, serta filosofi indah di balik motif Nusantara.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="startQuiz()" class="btn-batik text-white font-bold py-3.5 px-8 rounded-xl shadow-lg w-full sm:w-auto flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-play text-amber-300"></i> Mulai Kuis Batik
+                    </button>
+                    <button onclick="showScreen('encyclopedia-screen')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 font-bold py-3.5 px-6 rounded-xl transition w-full sm:w-auto flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-graduation-cap"></i> Belajar Dulu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div onclick="showScreen('encyclopedia-screen')" class="batik-card p-5 rounded-xl cursor-pointer hover:border-amber-600 transition group shadow-md">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                    </div>
+                    <h3 class="font-bold text-sogan-dark mb-1">Alat & Bahan</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Pelajari canting, kain mori, wajan kecil, gawangan, dan lilin malam panas.</p>
+                </div>
+
+                <div onclick="showScreen('encyclopedia-screen')" class="batik-card p-5 rounded-xl cursor-pointer hover:border-amber-600 transition group shadow-md">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-shapes"></i>
+                    </div>
+                    <h3 class="font-bold text-sogan-dark mb-1">Motif & Filosofi</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Pahami arti motif Parang, Kawung, Mega Mendung, Sekar Jagad, dan Truntum.</p>
+                </div>
+
+                <div onclick="showScreen('studio-screen')" class="batik-card p-5 rounded-xl cursor-pointer hover:border-amber-600 transition group shadow-md">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-paint-brush"></i>
+                    </div>
+                    <h3 class="font-bold text-sogan-dark mb-1">Virtual Coloring</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Eksperimen mewarnai motif batik sederhana secara digital langsung di browser.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= QUIZ SCREEN ================= -->
+        <section id="quiz-screen" class="hidden space-y-4">
+            <!-- Quiz Status Bar -->
+            <div class="batik-card p-4 rounded-xl flex items-center justify-between shadow-md">
+                <div class="flex items-center gap-3">
+                    <span id="question-number-badge" class="bg-amber-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">
+                        Soal 1/10
+                    </span>
+                    <span id="category-badge" class="bg-amber-100 text-amber-800 border border-amber-300 font-medium text-xs px-2.5 py-1 rounded-md hidden sm:inline-block">
+                        Dasar Membatik
+                    </span>
+                </div>
+
+                <!-- Score Counter -->
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Skor</p>
+                        <p id="current-score" class="font-extrabold text-amber-700 text-lg md:text-xl">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Progress Bar (Cloth Progress) -->
+            <div class="w-full bg-sogan-dark/60 rounded-full h-3 p-0.5 border border-amber-600/50 overflow-hidden shadow-inner">
+                <div id="progress-bar" class="bg-gradient-to-r from-amber-500 to-amber-300 h-full rounded-full transition-all duration-500" style="width: 10%;"></div>
+            </div>
+
+            <!-- Question Box -->
+            <div class="batik-card p-6 md:p-8 rounded-2xl shadow-2xl relative">
+                <h3 id="question-text" class="text-lg md:text-xl font-bold text-sogan-dark leading-snug mb-6">
+                    Memuat pertanyaan...
+                </h3>
+
+                <!-- Options List -->
+                <div id="options-container" class="grid grid-cols-1 gap-3">
+                    <!-- Dynamic option buttons go here -->
+                </div>
+
+                <!-- Explanation Box (Shows after answering) -->
+                <div id="explanation-box" class="hidden mt-6 p-4 rounded-xl border bg-amber-50/90 border-amber-300 text-slate-700 animate-fade-in">
+                    <div class="flex items-center gap-2 font-bold text-sm mb-1 text-amber-900" id="explanation-title">
+                        <i class="fa-solid fa-circle-info"></i> Tahukah Kamu?
+                    </div>
+                    <p id="explanation-text" class="text-xs md:text-sm leading-relaxed text-slate-700">
+                        Penjelasan detail akan tampil di sini.
+                    </p>
+                    <button onclick="nextQuestion()" class="mt-4 btn-batik text-white font-bold py-2.5 px-6 rounded-lg text-sm shadow flex items-center justify-center gap-2 w-full sm:w-auto">
+                        Pertanyaan Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <section id="result-screen" class="hidden space-y-6">
+            <div class="batik-card rounded-2xl p-6 md:p-8 text-center shadow-2xl relative border-2 border-sogan-gold">
+                <!-- Certificate Ribbon Icon -->
+                <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 border-4 border-sogan-gold flex items-center justify-center text-amber-700 text-3xl shadow-lg mb-4 animate-bounce">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+
+                <h2 class="text-2xl md:text-3xl font-serif font-extrabold text-sogan-dark mb-1">
+                    Hasil Kuis Batik Nusantara
+                </h2>
+                <p id="result-title-badge" class="inline-block bg-amber-800 text-amber-200 font-semibold text-xs md:text-sm px-4 py-1 rounded-full mb-6">
+                    Gelar: Pengrajin Pemula
+                </p>
+
+                <!-- Final Score Display -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 max-w-md mx-auto mb-6 grid grid-cols-2 gap-4">
+                    <div class="text-center border-r border-amber-200">
+                        <p class="text-xs text-slate-500 font-medium">Skor Akhir</p>
+                        <p id="final-score" class="text-3xl md:text-4xl font-extrabold text-amber-700">0</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500 font-medium">Akurasi Jawaban</p>
+                        <p id="final-accuracy" class="text-3xl md:text-4xl font-extrabold text-amber-700">0%</p>
+                    </div>
+                </div>
+
+                <p id="result-feedback" class="text-sm md:text-base text-slate-600 max-w-lg mx-auto mb-6 leading-relaxed">
+                    Pesan hasil akan terisi otomatis.
+                </p>
+
+                <!-- Certificates Preview / Print Section -->
+                <div class="border-2 border-dashed border-amber-400 p-4 rounded-xl bg-amber-50/50 mb-6 max-w-md mx-auto">
+                    <p class="text-xs font-bold text-amber-900 mb-2">🏆 Sertifikat Prestasi Budaya</p>
+                    <input type="text" id="player-name-input" placeholder="Masukkan Nama Lengkapmu" class="w-full text-center px-3 py-2 rounded-lg border border-amber-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 mb-3" />
+                    <button onclick="generateCertificate()" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 px-4 rounded-lg text-xs transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-pdf"></i> Lihat / Cetak Sertifikat Digital
+                    </button>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex flex-col sm:flex-row justify-center gap-3">
+                    <button onclick="startQuiz()" class="btn-batik text-white font-bold py-3 px-6 rounded-xl shadow text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Coba Lagi
+                    </button>
+                    <button onclick="showScreen('encyclopedia-screen')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold py-3 px-6 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> Pelajari Materi Batik
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ENCYCLOPEDIA SCREEN ================= -->
+        <section id="encyclopedia-screen" class="hidden space-y-6">
+            <div class="batik-card p-6 rounded-2xl shadow-xl">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-amber-200">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-serif font-bold text-sogan-dark">Ensiklopedia & Panduan Batik</h2>
+                        <p class="text-xs md:text-sm text-slate-500">Rangkuman materi dasar seni membatik untuk siswa & umum</p>
+                    </div>
+                    <button onclick="startQuiz()" class="btn-batik text-white text-xs px-3 py-2 rounded-lg font-bold">
+                        <i class="fa-solid fa-play"></i> Mulai Kuis
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Tab 1: Alat & Bahan -->
+                    <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200">
+                        <h3 class="font-bold text-amber-900 border-b border-amber-300 pb-2 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-toolbox text-amber-700"></i> 1. Alat & Bahan Utama
+                        </h3>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-slate-700">
+                            <li><strong class="text-amber-900">Canting:</strong> Alat khas dari tembaga & bambu untuk menggoreskan lilin cair (malam) pada kain mori.</li>
+                            <li><strong class="text-amber-900">Malam (Wax):</strong> Lilin khusus yang dicairkan untuk menutupi bagian kain agar tidak terkena warna (perintang warna).</li>
+                            <li><strong class="text-amber-900">Kain Mori:</strong> Kain katun halus polos putih sebagai media membatik.</li>
+                            <li><strong class="text-amber-900">Gawangan:</strong> Tempat/penyangga kayu untuk menyampirkan kain mori.</li>
+                            <li><strong class="text-amber-900">Wajan & Kompor Kecil:</strong> Untuk memanaskan dan mencairkan malam.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Tab 2: Teknik Membatik -->
+                    <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200">
+                        <h3 class="font-bold text-amber-900 border-b border-amber-300 pb-2 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-gears text-amber-700"></i> 2. Teknik & Proses Membatik
+                        </h3>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-slate-700">
+                            <li><strong class="text-amber-900">Batik Tulis:</strong> Menggunakan canting secara manual. Membutuhkan ketelitian & waktu paling lama.</li>
+                            <li><strong class="text-amber-900">Batik Cap:</strong> Menggunakan stempel tembaga bermotif untuk proses produksi lebih cepat.</li>
+                            <li><strong class="text-amber-900">Pelorotan (Melorot):</strong> Proses merebus kain dalam air mendidih untuk meluruhkan lilin malam dari kain.</li>
+                            <li><strong class="text-amber-900">Pewarnaan Sintetis/Alami:</strong> Menggunakan zat seperti Naptol/Indigosol atau bahan alami (akar/daun).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Tab 3: Motif Filosofis -->
+                    <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200">
+                        <h3 class="font-bold text-amber-900 border-b border-amber-300 pb-2 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-shapes text-amber-700"></i> 3. Motif Batik & Maknanya
+                        </h3>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-slate-700">
+                            <li><strong class="text-amber-900">Motif Parang:</strong> Berbentuk ombak laut/huruf S, melambangkan perjuangan, ketangkasan, dan kepemimpinan.</li>
+                            <li><strong class="text-amber-900">Motif Kawung:</strong> Berbentuk 4 lingkaran oval mirip buah aren, melambangkan keadilan dan kesucian hati.</li>
+                            <li><strong class="text-amber-900">Motif Mega Mendung:</strong> Motif awan khas Cirebon dengan gradasi warna, melambangkan kesabaran dan ketenangan.</li>
+                            <li><strong class="text-amber-900">Motif Sekar Jagad:</strong> Menggambarkan kumpulan bunga bermakna keindahan keragaman Nusantara.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Tab 4: Sejarah & UNESCO -->
+                    <div class="bg-amber-50/80 p-4 rounded-xl border border-amber-200">
+                        <h3 class="font-bold text-amber-900 border-b border-amber-300 pb-2 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-landmark text-amber-700"></i> 4. Sejarah & Hari Batik
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed mb-2">
+                            Pada tanggal <strong class="text-amber-900">2 Oktober 2009</strong>, UNESCO secara resmi menetapkan Batik Indonesia sebagai <em>Warisan Kemanusiaan untuk Budaya Lisan dan Nonbendawi (Intangible Cultural Heritage)</em> di Abu Dhabi, Uni Emirat Arab.
+                        </p>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            Sejak saat itu, setiap tanggal 2 Oktober diperingati sebagai <strong class="text-amber-900">Hari Batik Nasional</strong> di seluruh Indonesia.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= STUDIO SCREEN (COLOURING CANVAS) ================= -->
+        <section id="studio-screen" class="hidden space-y-4">
+            <div class="batik-card p-6 rounded-2xl shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-200">
+                    <div>
+                        <h2 class="text-xl font-serif font-bold text-sogan-dark">Studio Canting Virtual</h2>
+                        <p class="text-xs text-slate-500">Pilih warna pewarna batik dan klik/sentuh area pola kain di bawah ini untuk mewarnai!</p>
+                    </div>
+                    <!-- Color Palette Controls -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-amber-900">Pewarna:</span>
+                        <button onclick="setColor('#5c3d2e')" class="w-7 h-7 rounded-full border-2 border-white shadow bg-[#5c3d2e] ring-2 ring-transparent focus:ring-amber-500" title="Sogan Cokelat"></button>
+                        <button onclick="setColor('#C59B27')" class="w-7 h-7 rounded-full border-2 border-white shadow bg-[#C59B27] ring-2 ring-transparent focus:ring-amber-500" title="Kuning Emas"></button>
+                        <button onclick="setColor('#1e293b')" class="w-7 h-7 rounded-full border-2 border-white shadow bg-[#1e293b] ring-2 ring-transparent focus:ring-amber-500" title="Nila / Indigo"></button>
+                        <button onclick="setColor('#991b1b')" class="w-7 h-7 rounded-full border-2 border-white shadow bg-[#991b1b] ring-2 ring-transparent focus:ring-amber-500" title="Merah Mengkudu"></button>
+                        <button onclick="setColor('#ffffff')" class="w-7 h-7 rounded-full border-2 border-amber-400 shadow bg-white ring-2 ring-transparent focus:ring-amber-500" title="Mori Putih"></button>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Batik Pattern Sheet -->
+                <div class="bg-amber-100/50 p-4 rounded-xl flex items-center justify-center border border-amber-300">
+                    <svg id="batik-canvas-svg" class="w-full max-w-md h-auto bg-amber-50 rounded-lg shadow border border-amber-300 canting-cursor" viewBox="0 0 300 300">
+                        <!-- Kawung Pattern Paths for Interactive Coloring -->
+                        <rect width="300" height="300" fill="#fdfbf7"/>
+                        
+                        <!-- Decorative Lines -->
+                        <g stroke="#451a03" stroke-width="2.5" fill="none">
+                            <line x1="0" y1="0" x2="300" y2="300" stroke-dasharray="4,4" />
+                            <line x1="300" y1="0" x2="0" y2="300" stroke-dasharray="4,4" />
+                        </g>
+
+                        <!-- Interactive Kawung Circles/Petals -->
+                        <!-- Center Petal 1 -->
+                        <path class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" d="M 150 150 C 120 100, 120 50, 150 50 C 180 50, 180 100, 150 150 Z" onclick="colorPatch(this)" />
+                        <!-- Center Petal 2 -->
+                        <path class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" d="M 150 150 C 120 200, 120 250, 150 250 C 180 250, 180 200, 150 150 Z" onclick="colorPatch(this)" />
+                        <!-- Center Petal 3 -->
+                        <path class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" d="M 150 150 C 100 120, 50 120, 50 150 C 50 180, 100 180, 150 150 Z" onclick="colorPatch(this)" />
+                        <!-- Center Petal 4 -->
+                        <path class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" d="M 150 150 C 200 120, 250 120, 250 150 C 250 180, 200 180, 150 150 Z" onclick="colorPatch(this)" />
+
+                        <!-- Center Core Circle -->
+                        <circle class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#C59B27" stroke="#451a03" stroke-width="3" cx="150" cy="150" r="18" onclick="colorPatch(this)" />
+
+                        <!-- Corner Elements -->
+                        <circle class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" cx="50" cy="50" r="25" onclick="colorPatch(this)" />
+                        <circle class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" cx="250" cy="50" r="25" onclick="colorPatch(this)" />
+                        <circle class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" cx="50" cy="250" r="25" onclick="colorPatch(this)" />
+                        <circle class="batik-patch cursor-pointer hover:opacity-80 transition" fill="#ffffff" stroke="#451a03" stroke-width="3" cx="250" cy="250" r="25" onclick="colorPatch(this)" />
+                    </svg>
+                </div>
+
+                <div class="mt-4 flex justify-between items-center">
+                    <p class="text-xs text-slate-500"><i class="fa-solid fa-lightbulb text-amber-600"></i> Tip: Motif di atas adalah ragam hias <strong>Kawung</strong> khas Yogyakarta/Solo.</p>
+                    <button onclick="resetStudioCanvas()" class="text-xs text-amber-800 hover:text-amber-900 underline font-semibold">
+                        Reset Warna
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-sogan-dark text-amber-200/70 border-t border-sogan-gold/30 py-4 text-center text-xs">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© 2026 EduBatik Nusantara - Media Pembelajaran Budaya Indonesia</p>
+            <p class="text-amber-400/80">Dirancang untuk Pembelajaran SMP & Umum</p>
+        </div>
+    </footer>
+
+    <!-- CERTIFICATE MODAL -->
+    <div id="certificate-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 relative border-4 border-sogan-gold shadow-2xl text-center">
+            <button onclick="closeCertificate()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 text-lg w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Printable Certificate Container -->
+            <div id="certificate-print-area" class="border-4 border-double border-amber-800 p-6 rounded-lg bg-amber-50/50 text-slate-800">
+                <div class="flex justify-between items-center mb-4">
+                    <i class="fa-solid fa-stamp text-3xl text-amber-700"></i>
+                    <span class="text-xs font-serif tracking-widest text-amber-900 uppercase font-bold">Sertifikat Kelulusan EduBatik</span>
+                    <i class="fa-solid fa-award text-3xl text-amber-700"></i>
+                </div>
+
+                <h3 class="text-xl md:text-2xl font-serif font-extrabold text-sogan-dark mb-1">SERTIFIKAT PRESTASI</h3>
+                <p class="text-xs text-slate-500 mb-4">Diberikan sebagai penghargaan atas pemahaman Seni & Budaya Batik Indonesia</p>
+
+                <p class="text-xs text-slate-600">Diberikan Kepada:</p>
+                <h4 id="cert-player-name" class="text-2xl font-serif font-bold text-amber-900 border-b-2 border-amber-600 inline-block px-6 py-1 my-2">
+                    Siswa Pembatik
+                </h4>
+
+                <p class="text-xs text-slate-600 max-w-md mx-auto my-3 leading-relaxed">
+                    Telah menyelesaikan Kuis Dasar Membatik Nusantara dengan hasil baik dan memperoleh gelar kebudayaan:
+                </p>
+
+                <div id="cert-badge-title" class="inline-block bg-amber-800 text-amber-200 font-bold text-sm px-4 py-1 rounded-full mb-4">
+                    Gelar: Empu Batik Muda
+                </div>
+
+                <div class="flex justify-between items-end mt-6 pt-4 border-t border-amber-300/80 text-[11px] text-slate-500">
+                    <div class="text-left">
+                        <p>Skor Nilai: <strong id="cert-score-text" class="text-amber-800">100/100</strong></p>
+                        <p>Tanggal: <span id="cert-date-text">30 Juli 2026</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-serif italic font-bold text-amber-900">EduBatik Indonesia</p>
+                        <p>Warisan Nusantara</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print / Save Action -->
+            <div class="mt-4 flex justify-center gap-3">
+                <button onclick="window.print()" class="bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold py-2 px-5 rounded-lg transition flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const quizData = [
+            {
+                question: "Apa nama alat utama berbentuk mangkuk kecil berbahan tembaga dengan corot/spout yang digunakan untuk menggoreskan lilin cair pada kain batik tulis?",
+                options: ["Kuas Lukis", "Canting", "Stempel Cap", "Jarum Sulam"],
+                answer: 1,
+                category: "Alat & Bahan",
+                explanation: "Canting adalah alat khas batik tulis dari tembaga dan tangkai bambu/kayu yang berfungsi mengalirkan lilin malam panas secara presisi."
+            },
+            {
+                question: "Bahan berupa lilin khusus yang dipanaskan dan berfungsi sebagai 'perintang warna' dalam proses membatik dinamakan...",
+                options: ["Malam", "Resin", "Parafin Murni", "Getah Karet"],
+                answer: 0,
+                category: "Alat & Bahan",
+                explanation: "Malam (wax batik) diusapkan pada kain mori agar bagian tersebut tidak terkena resapan zat pewarna saat dicelup."
+            },
+            {
+                question: "Hari Batik Nasional diperingati setiap tanggal berapa di Indonesia?",
+                options: ["17 Agustus", "2 Oktober", "10 November", "21 April"],
+                answer: 1,
+                category: "Sejarah Batik",
+                explanation: "Pada 2 Oktober 2009, UNESCO menetapkan Batik Indonesia sebagai Warisan Kemanusiaan untuk Budaya Lisan dan Nonbendawi (Intangible Cultural Heritage)."
+            },
+            {
+                question: "Motif batik khas yang menyerupai empat lingkaran oval mengelilingi satu titik pusat (mirip buah aren/kolang-kaling) adalah motif...",
+                options: ["Mega Mendung", "Kawung", "Parang Rusak", "Sekar Jagad"],
+                answer: 1,
+                category: "Ragam Motif",
+                explanation: "Motif Kawung melambangkan keadilan, kesucian hati, dan umur panjang, serta merupakan salah satu motif tertua di Jawa."
+            },
+            {
+                question: "Motif batik berbentuk awan bergradasi warna yang sangat terkenal berasal dari daerah mana?",
+                options: ["Solo", "Pekalongan", "Cirebon", "Yogyakarta"],
+                answer: 2,
+                category: "Daerah Batik",
+                explanation: "Motif Mega Mendung merupakan ikon batik Cirebon yang menggambarkan ketenangan, kesabaran, dan kelapangan dada."
+            },
+            {
+                question: "Proses menghilangkan atau meluruhkan lilin malam dari kain batik dengan cara merebusnya dalam air mendidih dinamakan...",
+                options: ["Melorot (Pelorotan)", "Nyolet", "Mopok", "Ngusik"],
+                answer: 0,
+                category: "Teknik Membatik",
+                explanation: "Pelorotan adalah tahap akhir membatik di mana kain direbus dalam air panas (sering ditambah soda abu) agar lilin malam terlepas dari kain."
+            },
+            {
+                question: "Jenis kain katun halus berwarna putih polos yang umum digunakan sebagai bahan dasar membatik disebut...",
+                options: ["Kain Spandex", "Kain Mori", "Kain Denim", "Kain Wol"],
+                answer: 1,
+                category: "Alat & Bahan",
+                explanation: "Kain mori (seperti jenis primissima atau prima) adalah bahan katun olahan halus yang sangat efektif menyerap lilin dan pewarna batik."
+            },
+            {
+                question: "Teknik pemuatan batik yang dikembangkan pada pertengahan abad ke-19 untuk mempercepat produksi massal menggunakan stempel tembaga disebut...",
+                options: ["Batik Tulis", "Batik Cap", "Batik Ikat", "Batik Lukis"],
+                answer: 1,
+                category: "Teknik Membatik",
+                explanation: "Batik Cap dibuat dengan menempelkan lempeng tembaga bermotif yang telah dicelupkan ke malam panas ke atas permukaan kain."
+            },
+            {
+                question: "Alat penyangga dari kayu atau bambu yang digunakan untuk membentangkan/menyampirkan kain mori saat dibatik disebut...",
+                options: ["Gawangan", "Wajan", "Dingklik", "Saringan"],
+                answer: 0,
+                category: "Alat & Bahan",
+                explanation: "Gawangan berfungsi menopang kain mori agar berdiri tegak dan tidak terlipat saat pembatik menggoreskan canting."
+            },
+            {
+                question: "Motif Parang pada zaman dahulu di Keraton Mataram tergolong sebagai 'Motif Larangan', artinya...",
+                options: ["Dilarang dijual murah", "Hanya boleh dipakai Raja & Bangsawan", "Dilarang dicuci air", "Hanya untuk rakyat biasa"],
+                answer: 1,
+                category: "Filosofi Batik",
+                explanation: "Motif Parang Barong/Rusak dahulu merupakan motif larangan (awisan keraton) yang hanya boleh dikenakan oleh Raja dan keluarga bangsawan."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAudioEnabled = true;
+        let activeCanvasColor = '#5c3d2e';
+
+        // Web Audio API Synthesizer (No external audio file dependencies!)
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!isAudioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // Happy chord/chime
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    // Low buzz
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'click') {
+                    // Soft pop click
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                }
+            } catch (e) {
+                console.log("Audio not supported or blocked");
+            }
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (isAudioEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-sm';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-sm';
+            }
+        }
+
+        function showScreen(screenId) {
+            playSound('click');
+            const screens = ['home-screen', 'quiz-screen', 'result-screen', 'encyclopedia-screen', 'studio-screen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (id === screenId) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestionIndex];
+            selectedOption = null;
+
+            // Update Header Info
+            document.getElementById('question-number-badge').innerText = `Soal ${currentQuestionIndex + 1}/${quizData.length}`;
+            document.getElementById('category-badge').innerText = q.category;
+            document.getElementById('current-score').innerText = score;
+
+            // Update Progress Bar width
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Question Text
+            document.getElementById('question-text').innerText = q.question;
+
+            // Reset Explanation Box
+            document.getElementById('explanation-box').classList.add('hidden');
+
+            // Render Options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border-2 border-amber-200 bg-white hover:bg-amber-50 hover:border-amber-400 transition flex items-center justify-between group shadow-sm text-sm font-medium text-slate-700`;
+                btn.onclick = () => handleAnswer(idx, btn);
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 flex items-center justify-center font-bold text-xs group-hover:bg-amber-600 group-hover:text-white transition">
+                            ${optionLabels[idx]}
+                        </span>
+                        <span>${optText}</span>
+                    </div>
+                    <i class="fa-regular fa-circle text-amber-300 group-hover:text-amber-600"></i>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, clickedBtn) {
+            if (selectedOption !== null) return; // Prevent multiple clicks
+            selectedOption = selectedIndex;
+
+            const q = quizData[currentQuestionIndex];
+            const allButtons = document.getElementById('options-container').children;
+
+            if (selectedIndex === q.answer) {
+                // Correct Answer
+                playSound('correct');
+                score += 10;
+                document.getElementById('current-score').innerText = score;
+
+                clickedBtn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold flex items-center justify-between shadow-md text-sm";
+                clickedBtn.querySelector('i').className = "fa-solid fa-circle-check text-emerald-600 text-lg";
+
+                document.getElementById('explanation-title').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Jawaban Tepat! (+10 Poin)`;
+                document.getElementById('explanation-title').className = "flex items-center gap-2 font-bold text-sm mb-1 text-emerald-900";
+            } else {
+                // Wrong Answer
+                playSound('wrong');
+                clickedBtn.className = "w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold flex items-center justify-between shadow-md text-sm";
+                clickedBtn.querySelector('i').className = "fa-solid fa-circle-xmark text-rose-600 text-lg";
+
+                // Highlight correct option
+                const correctBtn = allButtons[q.answer];
+                correctBtn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold flex items-center justify-between shadow-md text-sm";
+                correctBtn.querySelector('i').className = "fa-solid fa-circle-check text-emerald-600 text-lg";
+
+                document.getElementById('explanation-title').innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> Belum Tepat`;
+                document.getElementById('explanation-title').className = "flex items-center gap-2 font-bold text-sm mb-1 text-rose-900";
+            }
+
+            // Disable all option buttons
+            for (let btn of allButtons) {
+                btn.disabled = true;
+            }
+
+            // Show Explanation Box
+            document.getElementById('explanation-text').innerText = q.explanation;
+            document.getElementById('explanation-box').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            showScreen('result-screen');
+            const totalQuestions = quizData.length;
+            const accuracy = Math.round((score / (totalQuestions * 10)) * 100);
+
+            document.getElementById('final-score').innerText = `${score}/${totalQuestions * 10}`;
+            document.getElementById('final-accuracy').innerText = `${accuracy}%`;
+
+            let titleBadge = "Pengrajin Pemula";
+            let feedbackText = "";
+
+            if (accuracy >= 90) {
+                titleBadge = "Empu Batik Nusantara 👑";
+                feedbackText = "Luar biasa! Kamu memiliki pemahaman yang sangat mendalam tentang sejarah, teknik, dan filosofi Batik Indonesia. Pertahankan prestasimu!";
+            } else if (accuracy >= 70) {
+                titleBadge = "Jawara Canting Muda 🎨";
+                feedbackText = "Bagus sekali! Kamu sudah menguasai sebagian besar pengetahuan dasar seni membatik dengan sangat baik.";
+            } else if (accuracy >= 50) {
+                titleBadge = "Pembatik Berbakat 🌱";
+                feedbackText = "Cukup baik! Kamu sudah mengenal dasar-dasar membatik. Yuk pelajari kembali materi di Ensiklopedia agar makin mahir!";
+            } else {
+                titleBadge = "Pengrajin Pemula 🧵";
+                feedbackText = "Tetap semangat! Jangan berkecil hati. Buka menu Ensiklopedia untuk membaca rangkuman materi lalu coba kuisnya kembali!";
+            }
+
+            document.getElementById('result-title-badge').innerText = `Gelar: ${titleBadge}`;
+            document.getElementById('result-feedback').innerText = feedbackText;
+        }
+
+        function generateCertificate() {
+            playSound('click');
+            const inputName = document.getElementById('player-name-input').value.trim();
+            const playerName = inputName.length > 0 ? inputName : "Siswa Pembatik Nusantara";
+
+            document.getElementById('cert-player-name').innerText = playerName;
+            document.getElementById('cert-score-text').innerText = `${score}/${quizData.length * 10}`;
+            
+            // Set current title badge
+            const currentBadge = document.getElementById('result-title-badge').innerText;
+            document.getElementById('cert-badge-title').innerText = currentBadge;
+
+            // Set today's date
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('cert-date-text').innerText = today.toLocaleDateString('id-ID', options);
+
+            document.getElementById('certificate-modal').classList.remove('hidden');
+        }
+
+        function closeCertificate() {
+            playSound('click');
+            document.getElementById('certificate-modal').classList.add('hidden');
+        }
+
+        function setColor(hexColor) {
+            playSound('click');
+            activeCanvasColor = hexColor;
+        }
+
+        function colorPatch(element) {
+            playSound('click');
+            element.setAttribute('fill', activeCanvasColor);
+        }
+
+        function resetStudioCanvas() {
+            playSound('click');
+            const patches = document.querySelectorAll('.batik-patch');
+            patches.forEach((patch, index) => {
+                if (index === 4) {
+                    patch.setAttribute('fill', '#C59B27'); // Center core circle
+                } else {
+                    patch.setAttribute('fill', '#ffffff');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
